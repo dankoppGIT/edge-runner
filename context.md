@@ -1,0 +1,21 @@
+Current State
+
+Working starter vertical slice (index.html + modular JS shell).
+
+Controls wired: Left/Right carve, Up tuck, Down brake, Jump, Duck.
+
+Simple obstacle dodging, speed readout, distance & score HUD work on mobile.
+
+File Ownership
+
+Son's Lane: config.js, levels.js
+
+Dad's Lane: engine.js, fx.js, net.js
+
+Dad's Updates
+
+Set up PWA manifest, service worker, and basic 60fps loop.
+
+Son's Updates
+
+(Add your first tweak here after editing config.js or levels.js!)

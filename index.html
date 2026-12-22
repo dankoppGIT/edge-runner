@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0284c7" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Edge Runner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100dvh; overflow: hidden;
+      background: #0f172a; font-family: system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+    #app { position: relative; width: 100%; height: 100dvh; max-width: 480px; margin: 0 auto; background: #e2e8f0; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; pointer-events: none;
+      color: #0f172a; font-weight: 700; font-size: 14px;
+    }
+    .pill { background: rgba(255,255,255,0.88); padding: 6px 12px; border-radius: 999px; }
+    #controls {
+      position: absolute; bottom: 18px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .btn {
+      background: rgba(15,23,42,0.82); color: #fff; border: none;
+      border-radius: 16px; padding: 16px 20px; font-weight: 700; font-size: 15px;
+    }
+    .dpad { display: flex; gap: 8px; }
+    #overlay {
+      position: absolute; inset: 0; background: rgba(15,23,42,0.82);
+      color: #fff; display: flex; flex-direction: column; justify-content: center;
+      align-items: center; text-align: center; padding: 24px; gap: 16px;
+    }
+    #startBtn {
+      background: #f97316; color: #fff; border: none; border-radius: 12px;
+      padding: 14px 32px; font-size: 18px; font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <div id="hud">
+      <div class="pill" id="distHud">0 / 3000m</div>
+      <div class="pill" id="speedHud">0 mph</div>
+      <div class="pill" id="scoreHud">0 pts</div>
+    </div>
+
+    <div id="controls">
+      <button class="btn" id="jumpBtn">JUMP</button>
+      <div class="dpad">
+        <button class="btn" id="leftBtn">&larr;</button>
+        <button class="btn" id="upBtn">&uarr;</button>
+        <button class="btn" id="rightBtn">&rarr;</button>
+      </div>
+      <button class="btn" id="duckBtn">DUCK</button>
+    </div>
+
+    <div id="overlay">
+      <h1 id="overlayTitle">Edge Runner</h1>
+      <p id="overlaySub">Starter PWA Shell — Ready for Dad &amp; Son edits</p>
+      <button id="startBtn">START RUN</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createGameEngine } from './engine.js';
+    import { unlockAudio } from './fx.js';
+
+    const canvas = document.getElementById('game');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlaySub = document.getElementById('overlaySub');
+    const distHud = document.getElementById('distHud');
+    const speedHud = document.getElementById('speedHud');
+    const scoreHud = document.getElementById('scoreHud');
+
+    const engine = createGameEngine(
+      canvas,
+      ({ distance, finish, speed, score }) => {
+        distHud.textContent = `${distance} / ${finish}m`;
+        speedHud.textContent = `${speed} mph`;
+        scoreHud.textContent = `${score} pts`;
+      },
+      (finalScore) => {
+        overlayTitle.textContent = 'Finish!';
+        overlaySub.textContent = `Final Score: ${finalScore} pts`;
+        overlay.style.display = 'flex';
+      }
+    );
+
+    const bindHold = (id, key) => {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); engine.setInput(key, true); });
+      el.addEventListener('pointerup', () => engine.setInput(key, false));
+      el.addEventListener('pointercancel', () => engine.setInput(key, false));
+    };
+    bindHold('leftBtn', 'left');
+    bindHold('rightBtn', 'right');
+    bindHold('upBtn', 'up');
+
+    document.getElementById('jumpBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      engine.triggerJump();
+    });
+    document.getElementById('duckBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      engine.triggerDuck();
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      unlockAudio();
+      overlay.style.display = 'none';
+      engine.start();
+    });
+
+    window.addEventListener('resize', () => engine.resize());
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
