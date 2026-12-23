@@ -1,11 +1,13 @@
 // =========================================================
 // [SHARED] Service Worker — Basic Offline Cache for PWA
 // =========================================================
-const CACHE_NAME = 'edge-runner-v1';
+const CACHE_NAME = 'edge-runner-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
   './config.js',
   './levels.js',
   './engine.js',
