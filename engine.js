@@ -99,8 +99,7 @@ export function createGameEngine(canvas, onHudUpdate, onFinish) {
       spawnObstacle();
     }
 
-        // Move & collide obstacles
-    const trackWidth = Math.min(canvas.width, 800);
+                // Move & collide obstacles
     const margin = (canvas.width - trackWidth) / 2;
     const playerPxX = margin + state.playerX * trackWidth;
     const playerPxY = canvas.height * 0.68;
