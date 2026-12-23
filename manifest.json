@@ -1,27 +1,27 @@
 {
-  "name": "Edge Runner App",
-  "short_name": "EdgeRunner",
+  "name": "EdgeRunner Final",
+  "short_name": "ER-Final",
   "description": "Fast, gritty 2-player downhill ski racing PWA.",
-  "start_url": "./index.html?v=fresh",
+  "start_url": "./index.html?v=nuke",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#0f172a",
   "theme_color": "#0ea5e9",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "app-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "app-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512-maskable.png",
+      "src": "app-icon-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
