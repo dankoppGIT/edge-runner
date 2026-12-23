@@ -26,9 +26,11 @@ export function createGameEngine(canvas, onHudUpdate, onFinish) {
 
   const input = { left: false, right: false, up: false, down: false };
 
-  function resize() {
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
+    function resize() {
+    const baseHeight = 640;
+    const ratio = canvas.clientWidth / canvas.clientHeight;
+    canvas.width = baseHeight * ratio;
+    canvas.height = baseHeight;
   }
 
   function setInput(key, val) {
@@ -79,10 +81,11 @@ export function createGameEngine(canvas, onHudUpdate, onFinish) {
       state.speed = GAME_CONFIG.baseSpeed;
     }
 
-    // Steering
+        // Steering
+    const trackWidth = Math.min(canvas.width, 800);
     const steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     const steerPx = steer * GAME_CONFIG.carveSpeed * dt;
-    state.playerX = Math.max(0.08, Math.min(0.92, state.playerX + steerPx / canvas.width));
+    state.playerX = Math.max(0.08, Math.min(0.92, state.playerX + steerPx / trackWidth));
 
     // Progress & score
     const distDelta = (state.speed * dt) / 10;
@@ -96,14 +99,16 @@ export function createGameEngine(canvas, onHudUpdate, onFinish) {
       spawnObstacle();
     }
 
-    // Move & collide obstacles
-    const playerPxX = state.playerX * canvas.width;
+        // Move & collide obstacles
+    const trackWidth = Math.min(canvas.width, 800);
+    const margin = (canvas.width - trackWidth) / 2;
+    const playerPxX = margin + state.playerX * trackWidth;
     const playerPxY = canvas.height * 0.68;
 
     for (let i = state.obstacles.length - 1; i >= 0; i--) {
       const o = state.obstacles[i];
       o.y += state.speed * dt;
-      const ox = o.x * canvas.width;
+      const ox = margin + o.x * trackWidth;
       const hitDist = Math.hypot(ox - playerPxX, o.y - playerPxY);
 
       if (hitDist < 32 && state.jumpTimer <= 0 && state.wipeoutTimer <= 0) {
@@ -132,19 +137,22 @@ export function createGameEngine(canvas, onHudUpdate, onFinish) {
     ctx.fillStyle = state.level.snowColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        const trackWidth = Math.min(canvas.width, 800);
+    const margin = (canvas.width - trackWidth) / 2;
+
     // Subtle track lines
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(canvas.width * 0.25, 0);
-    ctx.lineTo(canvas.width * 0.25, canvas.height);
-    ctx.moveTo(canvas.width * 0.75, 0);
-    ctx.lineTo(canvas.width * 0.75, canvas.height);
+    ctx.moveTo(margin + trackWidth * 0.25, 0);
+    ctx.lineTo(margin + trackWidth * 0.25, canvas.height);
+    ctx.moveTo(margin + trackWidth * 0.75, 0);
+    ctx.lineTo(margin + trackWidth * 0.75, canvas.height);
     ctx.stroke();
 
     // Draw obstacles
     for (const o of state.obstacles) {
-      const ox = o.x * canvas.width;
+      const ox = margin + o.x * trackWidth;
       ctx.fillStyle = o.type === 'tree' ? '#14532d' : o.type === 'rail' ? '#475569' : '#b91c1c';
       ctx.beginPath();
       ctx.arc(ox, o.y, 18, 0, Math.PI * 2);
@@ -152,7 +160,7 @@ export function createGameEngine(canvas, onHudUpdate, onFinish) {
     }
 
     // Draw player skier
-    const px = state.playerX * canvas.width;
+    const px = margin + state.playerX * trackWidth;
     const py = canvas.height * 0.68;
     const scale = state.jumpTimer > 0 ? 1.35 : state.duckTimer > 0 ? 0.75 : 1.0;
 
