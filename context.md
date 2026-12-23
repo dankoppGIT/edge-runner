@@ -15,6 +15,7 @@ Dad's Lane: engine.js, fx.js, net.js
 Dad's Updates
 
 Set up PWA manifest, service worker, and basic 60fps loop.
+- Switched to landscape layout, two-thumb controls, and portrait rotation prompt.
 
 Son's Updates
 

@@ -14,7 +14,7 @@
       background: #0f172a; font-family: system-ui, -apple-system, sans-serif;
       touch-action: none;
     }
-    #app { position: relative; width: 100%; height: 100dvh; max-width: 480px; margin: 0 auto; background: #e2e8f0; }
+    #app { position: relative; width: 100%; height: 100dvh; margin: 0 auto; background: #e2e8f0; }
     canvas { display: block; width: 100%; height: 100%; }
     #hud {
       position: absolute; top: 12px; left: 12px; right: 12px;
@@ -22,19 +22,30 @@
       color: #0f172a; font-weight: 700; font-size: 14px;
     }
     .pill { background: rgba(255,255,255,0.88); padding: 6px 12px; border-radius: 999px; }
-    #controls {
-      position: absolute; bottom: 18px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: flex-end;
-    }
+        #controls {
+          position: absolute; bottom: 0; left: 0; right: 0;
+          padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+          display: flex; justify-content: space-between; align-items: flex-end;
+          pointer-events: none;
+          z-index: 5;
+        }
     .btn {
       background: rgba(15,23,42,0.82); color: #fff; border: none;
       border-radius: 16px; padding: 16px 20px; font-weight: 700; font-size: 15px;
+      pointer-events: auto;
     }
-    .dpad { display: flex; gap: 8px; }
+    .control-group { display: flex; gap: 8px; }
+        #rotateOverlay {
+      position: absolute; inset: 0; background: #0f172a; color: #fff;
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; padding: 24px; font-size: 20px; font-weight: 700; z-index: 1000;
+      pointer-events: auto;
+    }
     #overlay {
       position: absolute; inset: 0; background: rgba(15,23,42,0.82);
       color: #fff; display: flex; flex-direction: column; justify-content: center;
       align-items: center; text-align: center; padding: 24px; gap: 16px;
+      z-index: 10;
     }
     #startBtn {
       background: #f97316; color: #fff; border: none; border-radius: 12px;
@@ -52,15 +63,19 @@
       <div class="pill" id="scoreHud">0 pts</div>
     </div>
 
-    <div id="controls">
-      <button class="btn" id="jumpBtn">JUMP</button>
-      <div class="dpad">
+        <div id="controls">
+      <div class="control-group">
         <button class="btn" id="leftBtn">&larr;</button>
-        <button class="btn" id="upBtn">&uarr;</button>
         <button class="btn" id="rightBtn">&rarr;</button>
       </div>
-      <button class="btn" id="duckBtn">DUCK</button>
+      <div class="control-group">
+        <button class="btn" id="jumpBtn">JUMP</button>
+        <button class="btn" id="duckBtn">DUCK</button>
+        <button class="btn" id="upBtn">&uarr;</button>
+      </div>
     </div>
+
+    <div id="rotateOverlay">Rotate your phone to landscape to play</div>
 
     <div id="overlay">
       <h1 id="overlayTitle">Edge Runner</h1>
@@ -73,8 +88,9 @@
     import { createGameEngine } from './engine.js';
     import { unlockAudio } from './fx.js';
 
-    const canvas = document.getElementById('game');
+        const canvas = document.getElementById('game');
     const overlay = document.getElementById('overlay');
+    const rotateOverlay = document.getElementById('rotateOverlay');
     const overlayTitle = document.getElementById('overlayTitle');
     const overlaySub = document.getElementById('overlaySub');
     const distHud = document.getElementById('distHud');
@@ -114,13 +130,24 @@
       engine.triggerDuck();
     });
 
-    document.getElementById('startBtn').addEventListener('click', () => {
+        document.getElementById('startBtn').addEventListener('click', () => {
       unlockAudio();
       overlay.style.display = 'none';
       engine.start();
     });
 
-    window.addEventListener('resize', () => engine.resize());
+    function checkOrientation() {
+      if (window.innerHeight > window.innerWidth) {
+        rotateOverlay.style.display = 'flex';
+      } else {
+        rotateOverlay.style.display = 'none';
+      }
+    }
+    window.addEventListener('resize', () => {
+      engine.resize();
+      checkOrientation();
+    });
+    checkOrientation();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
