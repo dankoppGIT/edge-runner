@@ -16,6 +16,7 @@ Dad's Updates
 
 Set up PWA manifest, service worker, and basic 60fps loop.
 - Switched to landscape layout, two-thumb controls, and portrait rotation prompt.
+- Fixed Android PWA icon generation by splitting transparent PNGs and solid maskable PNGs.
 
 Son's Updates
 
