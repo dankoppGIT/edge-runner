@@ -3,7 +3,7 @@
 // =========================================================
 export const GAME_CONFIG = {
   // --- Speed & Steering ---
-  baseSpeed: 280,        // Normal downhill speed (px/sec)
+  baseSpeed: 480,        // Normal downhill speed (px/sec)
   tuckSpeed: 420,        // Holding UP (low drag)
   brakeSpeed: 150,       // Holding DOWN (speed check)
   carveSpeed: 260,       // Left/right turning speed
@@ -13,7 +13,7 @@ export const GAME_CONFIG = {
   duckDuration: 0.55,    // Seconds spent crouching
 
   // --- Course Length ---
-  finishDistance: 3000,  // Meters to finish line
+  finishDistance: 1000,  // Meters to finish line
 
   // --- Scoring & Tricks ---
   pointsPerMeter: 1,
